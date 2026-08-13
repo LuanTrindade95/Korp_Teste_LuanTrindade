@@ -438,6 +438,15 @@ Desligando a simulação, a mesma nota imprime normalmente — sem nenhum passo 
 manual. Há ainda um aviso fixo no topo da aplicação enquanto algum serviço estiver fora do
 ar, alimentado por um health check a cada 15 segundos.
 
+> **Sobre o circuito aberto:** depois de várias falhas seguidas, o circuit breaker para de
+> chamar o Estoque por 5 segundos (`Estoque:PausaCircuitoSegundos`) — é o que evita
+> martelar um serviço que já se sabe fora do ar. Por isso, ao desligar a simulação e
+> tentar imprimir **imediatamente**, a resposta pode ser *"O serviço de Estoque está fora
+> do ar e as chamadas foram temporariamente suspensas (circuito aberto). Aguarde alguns
+> segundos e tente novamente."* Isso é o comportamento correto, e não uma falha: passados
+> os 5 segundos o circuito volta sozinho e a impressão funciona. Vale mostrar isso no
+> vídeo — é a diferença entre um retry ingênuo e uma política de resiliência de verdade.
+
 ### 3. Conexão real com banco de dados
 
 **SQLite** com **Entity Framework Core**, um banco por microsserviço, criado em
@@ -549,7 +558,9 @@ Sugestão de sequência para o vídeo:
 6. **Saldo insuficiente** — criar uma nota pedindo mais do que existe e imprimir; a nota
    continua Aberta e o erro lista o saldo disponível.
 7. **Diagnóstico → falha simulada** — ligar a simulação, mostrar o aviso no topo, tentar
-   imprimir e mostrar o erro; desligar e imprimir a **mesma** nota com sucesso.
+   imprimir e mostrar o erro; desligar e imprimir a **mesma** nota com sucesso. Se tentar
+   logo em seguida e a resposta falar em *circuito aberto*, é o circuit breaker na pausa
+   de 5 segundos — vale mostrar e explicar; logo depois a impressão funciona.
 8. **Diagnóstico → teste de concorrência** — clicar em *Executar teste* e ler o relato:
    uma impressão conclui, a outra é recusada, saldo final zero.
 9. **Swagger** — mostrar as duas APIs separadas e o header `Idempotency-Key`.
