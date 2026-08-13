@@ -1,0 +1,56 @@
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 4px;
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.9rem;
+    max-width: 62ch;
+  }
+}
+
+.campo-busca {
+  width: min(420px, 100%);
+}
+
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.codigo {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+.coluna-numerica {
+  text-align: right;
+}
+
+.coluna-acoes {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.saldo {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+
+  &--zerado {
+    color: var(--mat-sys-error);
+  }
+}

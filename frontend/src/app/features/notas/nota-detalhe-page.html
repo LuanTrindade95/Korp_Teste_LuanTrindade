@@ -1,0 +1,236 @@
+@if (carregando()) {
+  <div class="estado">
+    <mat-spinner diameter="40" />
+    <p>Carregando nota fiscal...</p>
+  </div>
+} @else if (erro(); as falha) {
+  <mat-card appearance="outlined">
+    <mat-card-content class="estado estado--erro">
+      <mat-icon class="estado__icone">error_outline</mat-icon>
+      <p class="estado__titulo">{{ falha.mensagem }}</p>
+      <p class="estado__detalhe">Código: {{ falha.codigo }}</p>
+      <a matButton="filled" routerLink="/notas">Voltar para a listagem</a>
+    </mat-card-content>
+  </mat-card>
+} @else if (nota(); as notaAtual) {
+  <header class="cabecalho nao-imprimir">
+    <div>
+      <h1>
+        Nota fiscal nº {{ notaAtual.numero }}
+        <app-status-nota-chip [status]="notaAtual.status" />
+      </h1>
+      <p>
+        Criada em {{ notaAtual.criadaEm | date: 'dd/MM/yyyy HH:mm' }}
+        @if (notaAtual.impressaEm) {
+          · impressa em {{ notaAtual.impressaEm | date: 'dd/MM/yyyy HH:mm' }}
+        }
+      </p>
+    </div>
+    <div class="acoes-cabecalho">
+      <a mat-button routerLink="/notas">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar
+      </a>
+      @if (notaAtual.status === 'Aberta') {
+        <a matButton [routerLink]="['/notas', notaAtual.id, 'editar']">
+          <mat-icon>edit</mat-icon>
+          Editar
+        </a>
+        <button matButton type="button" (click)="excluir()">
+          <mat-icon>delete_outline</mat-icon>
+          Excluir
+        </button>
+      }
+    </div>
+  </header>
+
+  <mat-card appearance="outlined" class="cartao-impressao nao-imprimir">
+    <mat-card-content>
+      @if (imprimindo()) {
+        <div class="processando" role="status" aria-live="polite">
+          <mat-spinner diameter="36" />
+          <div>
+            <strong>Processando impressão...</strong>
+            <span>Baixando o saldo dos produtos no serviço de Estoque.</span>
+          </div>
+        </div>
+      } @else if (notaAtual.status === 'Aberta') {
+        <div class="acao-impressao">
+          <div class="acao-impressao__texto">
+            <strong>Pronta para impressão</strong>
+            <span>
+              Ao imprimir, o saldo dos produtos é baixado no Estoque e a nota passa para
+              <em>Fechada</em>. Notas fechadas não podem ser impressas novamente.
+            </span>
+            @if (!saude().estoqueOnline) {
+              <span class="aviso-estoque">
+                <mat-icon>warning</mat-icon>
+                Na última verificação o serviço de Estoque estava indisponível. Você pode tentar
+                mesmo assim — nada é alterado se a chamada falhar.
+              </span>
+            }
+          </div>
+          <!--
+            O botão continua habilitado de propósito. O health check roda a cada 15s e
+            pode estar desatualizado; bloquear a ação com base nele impediria uma
+            impressão que funcionaria. Se falhar, o erro abaixo explica exatamente o quê.
+          -->
+          <button matButton="filled" type="button" class="botao-imprimir" (click)="imprimir()">
+            <mat-icon>print</mat-icon>
+            Imprimir nota fiscal
+          </button>
+        </div>
+      } @else {
+        <div class="acao-impressao">
+          <div class="acao-impressao__texto">
+            <strong>Nota fechada</strong>
+            <span>
+              O saldo já foi baixado no Estoque. Esta nota não pode ser impressa novamente — você
+              ainda pode gerar o documento para papel ou PDF.
+            </span>
+          </div>
+          <button matButton="filled" type="button" (click)="imprimirDocumento()">
+            <mat-icon>picture_as_pdf</mat-icon>
+            Gerar documento
+          </button>
+        </div>
+      }
+
+      @if (erroImpressao(); as falha) {
+        <div class="erro-impressao" role="alert">
+          <mat-icon>report_problem</mat-icon>
+          <div>
+            <strong>{{ falha.mensagem }}</strong>
+            @if (falha.itensSemSaldo?.length) {
+              <ul>
+                @for (item of falha.itensSemSaldo; track item.produtoId) {
+                  <li>
+                    {{ item.codigo }} — {{ item.descricao }}: disponível
+                    {{ item.saldoDisponivel }}, solicitado {{ item.quantidadeSolicitada }}
+                  </li>
+                }
+              </ul>
+            }
+            <span class="erro-impressao__dica">
+              @if (falha.recuperavel) {
+                A nota continua <strong>Aberta</strong> e nenhum saldo foi alterado. Assim que o
+                serviço voltar, basta imprimir de novo.
+              } @else {
+                A nota continua <strong>Aberta</strong>. Ajuste os itens ou o saldo dos produtos e
+                tente novamente.
+              }
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (movimento(); as mov) {
+        <div class="resultado-impressao">
+          <div class="resultado-impressao__titulo">
+            <mat-icon>inventory</mat-icon>
+            <strong>Saldos atualizados no Estoque</strong>
+            @if (mov.reprocessado) {
+              <span class="etiqueta-idempotencia" matTooltip="A baixa já existia e não foi repetida">
+                baixa reaproveitada
+              </span>
+            }
+          </div>
+
+          <table mat-table [dataSource]="mov.itens" class="tabela-movimento">
+            <ng-container matColumnDef="codigo">
+              <th mat-header-cell *matHeaderCellDef>Produto</th>
+              <td mat-cell *matCellDef="let item">{{ item.codigo }} — {{ item.descricao }}</td>
+            </ng-container>
+            <ng-container matColumnDef="quantidade">
+              <th mat-header-cell *matHeaderCellDef class="coluna-numerica">Baixado</th>
+              <td mat-cell *matCellDef="let item" class="coluna-numerica">{{ item.quantidade }}</td>
+            </ng-container>
+            <ng-container matColumnDef="saldoAnterior">
+              <th mat-header-cell *matHeaderCellDef class="coluna-numerica">Saldo anterior</th>
+              <td mat-cell *matCellDef="let item" class="coluna-numerica">
+                {{ item.saldoAnterior }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="saldoAtual">
+              <th mat-header-cell *matHeaderCellDef class="coluna-numerica">Saldo atual</th>
+              <td mat-cell *matCellDef="let item" class="coluna-numerica">
+                <strong>{{ item.saldoAtual }}</strong>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="colunasMovimento"></tr>
+            <tr mat-row *matRowDef="let linha; columns: colunasMovimento"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Documento: é o único bloco que sai no papel (ver regras @media print). -->
+  <mat-card appearance="outlined" class="documento">
+    <mat-card-content>
+      <div class="documento__cabecalho">
+        <div>
+          <h2>Nota Fiscal</h2>
+          <p class="documento__subtitulo">Documento gerado pelo sistema de emissão de notas</p>
+        </div>
+        <div class="documento__numero">
+          <span>Número</span>
+          <strong>{{ notaAtual.numero }}</strong>
+        </div>
+      </div>
+
+      <mat-divider />
+
+      <dl class="documento__dados">
+        <div>
+          <dt>Cliente</dt>
+          <dd>{{ notaAtual.cliente || 'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{{ notaAtual.status }}</dd>
+        </div>
+        <div>
+          <dt>Emissão</dt>
+          <dd>{{ notaAtual.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        <div>
+          <dt>Impressão</dt>
+          <dd>
+            {{
+              notaAtual.impressaEm
+                ? (notaAtual.impressaEm | date: 'dd/MM/yyyy HH:mm')
+                : 'Ainda não impressa'
+            }}
+          </dd>
+        </div>
+      </dl>
+
+      <table mat-table [dataSource]="notaAtual.itens" class="tabela-itens">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let item">{{ item.produtoCodigo }}</td>
+        </ng-container>
+        <ng-container matColumnDef="descricao">
+          <th mat-header-cell *matHeaderCellDef>Descrição</th>
+          <td mat-cell *matCellDef="let item">{{ item.produtoDescricao }}</td>
+        </ng-container>
+        <ng-container matColumnDef="quantidade">
+          <th mat-header-cell *matHeaderCellDef class="coluna-numerica">Quantidade</th>
+          <td mat-cell *matCellDef="let item" class="coluna-numerica">{{ item.quantidade }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+      </table>
+
+      <div class="documento__total">
+        Quantidade total: <strong>{{ notaAtual.quantidadeTotal | number: '1.0-0' }}</strong>
+      </div>
+
+      <p class="documento__rodape">
+        Documento sem valor fiscal — gerado para fins de demonstração em
+        {{ emitidoEm | date: 'dd/MM/yyyy HH:mm' }}.
+      </p>
+    </mat-card-content>
+  </mat-card>
+}

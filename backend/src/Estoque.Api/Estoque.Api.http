@@ -1,0 +1,79 @@
+@host = http://localhost:5101
+
+### Saúde do serviço
+GET {{host}}/health
+
+### Listar produtos
+GET {{host}}/api/produtos?pagina=1&tamanhoPagina=10
+
+### Buscar produtos por código ou descrição
+GET {{host}}/api/produtos?busca=P-00
+
+### Cadastrar produto
+# @name criarProduto
+POST {{host}}/api/produtos
+Content-Type: application/json
+
+{
+  "codigo": "P-100",
+  "descricao": "Produto de exemplo",
+  "saldo": 10
+}
+
+### Obter produto criado acima
+@produtoId = {{criarProduto.response.body.id}}
+GET {{host}}/api/produtos/{{produtoId}}
+
+### Atualizar produto
+PUT {{host}}/api/produtos/{{produtoId}}
+Content-Type: application/json
+
+{
+  "codigo": "P-100",
+  "descricao": "Produto de exemplo (editado)",
+  "saldo": 25
+}
+
+### Baixar estoque (o header Idempotency-Key é obrigatório)
+POST {{host}}/api/estoque/baixas
+Content-Type: application/json
+Idempotency-Key: demo-0001
+
+{
+  "origem": "Manual",
+  "referenciaExterna": "demonstracao",
+  "itens": [
+    { "produtoId": "{{produtoId}}", "quantidade": 2 }
+  ]
+}
+
+### Repetir a MESMA baixa: devolve reprocessado=true e não debita de novo
+POST {{host}}/api/estoque/baixas
+Content-Type: application/json
+Idempotency-Key: demo-0001
+
+{
+  "origem": "Manual",
+  "referenciaExterna": "demonstracao",
+  "itens": [
+    { "produtoId": "{{produtoId}}", "quantidade": 2 }
+  ]
+}
+
+### Histórico de movimentações
+GET {{host}}/api/estoque/movimentos?pagina=1&tamanhoPagina=20
+
+### Ligar a falha simulada (erro imediato)
+POST {{host}}/api/diagnostico/falha-simulada
+Content-Type: application/json
+
+{ "habilitado": true, "modo": "Erro" }
+
+### Desligar a falha simulada
+POST {{host}}/api/diagnostico/falha-simulada
+Content-Type: application/json
+
+{ "habilitado": false }
+
+### Excluir produto
+DELETE {{host}}/api/produtos/{{produtoId}}

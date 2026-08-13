@@ -1,0 +1,111 @@
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.barra-superior {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.navegacao {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+
+  // O botão do Material pinta as próprias camadas por cima do background do
+  // elemento, então o indicador de rota ativa é um sublinhado, que fica visível
+  // independentemente do tema.
+  a.ativo {
+    position: relative;
+    font-weight: 700;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 5px;
+      height: 3px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+  }
+}
+
+.barra-carregamento {
+  position: sticky;
+  top: 64px;
+  z-index: 9;
+
+  &--oculta {
+    visibility: hidden;
+  }
+}
+
+.aviso-indisponibilidade {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 24px 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.conteudo {
+  padding: 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+@media (max-width: 720px) {
+  .marca__texto {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 16px 12px;
+  }
+
+  .aviso-indisponibilidade {
+    margin: 12px;
+  }
+}
+
+@media print {
+  .barra-superior,
+  .barra-carregamento,
+  .aviso-indisponibilidade {
+    display: none !important;
+  }
+
+  .conteudo {
+    padding: 0;
+    max-width: none;
+  }
+}

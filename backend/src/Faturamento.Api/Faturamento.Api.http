@@ -1,0 +1,48 @@
+@host = http://localhost:5102
+@estoque = http://localhost:5101
+
+### Saúde do serviço
+GET {{host}}/health
+
+### Saúde do serviço e da dependência no Estoque
+GET {{host}}/api/diagnostico/dependencias
+
+### Listar produtos disponíveis (serviço de Estoque)
+# @name produtos
+GET {{estoque}}/api/produtos?tamanhoPagina=1
+
+### Criar nota fiscal (nasce Aberta, com numeração sequencial)
+# @name criarNota
+POST {{host}}/api/notas
+Content-Type: application/json
+
+{
+  "cliente": "Cliente de demonstracao",
+  "itens": [
+    { "produtoId": "{{produtos.response.body.itens[0].id}}", "quantidade": 2 }
+  ]
+}
+
+### Obter a nota criada
+@notaId = {{criarNota.response.body.id}}
+GET {{host}}/api/notas/{{notaId}}
+
+### Listar apenas notas abertas
+GET {{host}}/api/notas?status=Aberta
+
+### Imprimir a nota: baixa o estoque e fecha o documento
+POST {{host}}/api/notas/{{notaId}}/imprimir
+
+### Tentar imprimir de novo: recusado com NOTA_NAO_ESTA_ABERTA
+POST {{host}}/api/notas/{{notaId}}/imprimir
+
+### Tentar editar uma nota fechada: recusado
+PUT {{host}}/api/notas/{{notaId}}
+Content-Type: application/json
+
+{
+  "cliente": "Outro cliente",
+  "itens": [
+    { "produtoId": "{{produtos.response.body.itens[0].id}}", "quantidade": 1 }
+  ]
+}

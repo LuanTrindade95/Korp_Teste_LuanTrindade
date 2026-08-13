@@ -1,0 +1,156 @@
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 4px;
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.9rem;
+    max-width: 70ch;
+  }
+}
+
+.cartoes-saude {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.cartao-saude {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  span {
+    font-size: 0.9rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  small {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &__icone {
+    font-size: 34px;
+    width: 34px;
+    height: 34px;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.cartao--offline {
+  border-color: var(--mat-sys-error);
+
+  .cartao-saude__icone {
+    color: var(--mat-sys-error);
+  }
+}
+
+.secao {
+  margin-bottom: 16px;
+}
+
+.conteudo-falha {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+.campo-modo {
+  width: min(520px, 100%);
+}
+
+.aviso-ativo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-size: 0.9rem;
+}
+
+.controles-teste {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.campo-produto {
+  width: min(420px, 100%);
+}
+
+.controles-teste button {
+  margin-top: 8px;
+}
+
+.sem-produtos {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.relato {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__passo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--mat-sys-surface-container-high);
+    font-size: 0.9rem;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    &--sucesso {
+      background: var(--mat-sys-tertiary-container);
+      color: var(--mat-sys-on-tertiary-container);
+
+      mat-icon {
+        color: inherit;
+      }
+    }
+
+    &--erro {
+      background: var(--mat-sys-error-container);
+      color: var(--mat-sys-on-error-container);
+
+      mat-icon {
+        color: inherit;
+      }
+    }
+  }
+}

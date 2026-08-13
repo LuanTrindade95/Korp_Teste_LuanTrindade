@@ -1,0 +1,140 @@
+<header class="cabecalho">
+  <div>
+    <h1>{{ edicao() ? 'Editar nota fiscal' : 'Nova nota fiscal' }}</h1>
+    <p>
+      @if (edicao() && nota(); as notaAtual) {
+        Nota número <strong>{{ notaAtual.numero }}</strong> — ainda aberta, portanto editável.
+      } @else {
+        O número da nota é atribuído automaticamente, em sequência, no momento da gravação.
+      }
+    </p>
+  </div>
+  <a mat-button routerLink="/notas">
+    <mat-icon>arrow_back</mat-icon>
+    Voltar
+  </a>
+</header>
+
+@if (carregando()) {
+  <div class="estado">
+    <mat-spinner diameter="40" />
+    <p>Carregando produtos disponíveis...</p>
+  </div>
+} @else if (erro(); as falha) {
+  <mat-card appearance="outlined">
+    <mat-card-content class="estado estado--erro">
+      <mat-icon class="estado__icone">error_outline</mat-icon>
+      <p class="estado__titulo">{{ falha.mensagem }}</p>
+      <p class="estado__detalhe">Código: {{ falha.codigo }}</p>
+      <a matButton="filled" routerLink="/notas">Voltar para a listagem</a>
+    </mat-card-content>
+  </mat-card>
+} @else if (produtos().length === 0) {
+  <mat-card appearance="outlined">
+    <mat-card-content class="estado">
+      <mat-icon class="estado__icone">inventory_2</mat-icon>
+      <p class="estado__titulo">Nenhum produto cadastrado.</p>
+      <p class="estado__detalhe">
+        Uma nota fiscal precisa de ao menos um produto. Cadastre um antes de continuar.
+      </p>
+      <a matButton="filled" routerLink="/produtos">Ir para Produtos</a>
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <form [formGroup]="formulario" (ngSubmit)="salvar()">
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Dados da nota</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="campo-cliente">
+          <mat-label>Cliente (opcional)</mat-label>
+          <input matInput formControlName="cliente" maxlength="160" autocomplete="off" />
+          <mat-hint>Nome que aparecerá no documento impresso.</mat-hint>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="cartao-itens">
+      <mat-card-header>
+        <mat-card-title>Produtos da nota</mat-card-title>
+        <mat-card-subtitle>
+          O saldo mostrado é o atual no Estoque. A baixa só acontece na impressão.
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content formArrayName="itens">
+        @for (item of itens.controls; track $index) {
+          <div class="linha-item" [formGroupName]="$index">
+            <mat-form-field appearance="outline" class="campo-produto">
+              <mat-label>Produto</mat-label>
+              <mat-select formControlName="produtoId">
+                @for (produto of produtos(); track produto.id) {
+                  <mat-option [value]="produto.id">
+                    {{ produto.codigo }} — {{ produto.descricao }} (saldo: {{ produto.saldo }})
+                  </mat-option>
+                }
+              </mat-select>
+              @if (item.controls.produtoId.hasError('required')) {
+                <mat-error>Selecione o produto.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="campo-quantidade">
+              <mat-label>Quantidade</mat-label>
+              <input matInput type="number" formControlName="quantidade" min="1" step="1" />
+              @if (item.controls.quantidade.hasError('required')) {
+                <mat-error>Informe a quantidade.</mat-error>
+              } @else if (item.controls.quantidade.hasError('min')) {
+                <mat-error>A quantidade deve ser maior que zero.</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="info-saldo">
+              @if (saldoDoItem($index) !== null) {
+                <span [class.info-saldo--alerta]="excedeSaldo($index)">
+                  Saldo atual: {{ saldoDoItem($index) }}
+                </span>
+                @if (excedeSaldo($index)) {
+                  <span class="info-saldo--alerta">
+                    Quantidade acima do saldo — a impressão será recusada se o saldo não subir.
+                  </span>
+                }
+              }
+            </div>
+
+            <button
+              matIconButton
+              type="button"
+              matTooltip="Remover item"
+              [disabled]="itens.length === 1"
+              (click)="removerItem($index)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+
+        <button matButton type="button" (click)="adicionarItem()">
+          <mat-icon>add</mat-icon>
+          Adicionar produto
+        </button>
+      </mat-card-content>
+
+      <mat-card-actions class="rodape">
+        <span class="resumo">
+          {{ itens.length }} item(ns) · quantidade total: <strong>{{ quantidadeTotal() }}</strong>
+        </span>
+        <span class="espaco"></span>
+        <a matButton routerLink="/notas" [attr.aria-disabled]="salvando()">Cancelar</a>
+        <button matButton="filled" type="submit" [disabled]="salvando()">
+          @if (salvando()) {
+            Salvando...
+          } @else {
+            {{ edicao() ? 'Salvar alterações' : 'Criar nota' }}
+          }
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+}

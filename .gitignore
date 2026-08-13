@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+# .NET
+# ---------------------------------------------------------------------------
+bin/
+obj/
+*.user
+*.suo
+.vs/
+artifacts/
+
+# Bancos SQLite gerados em tempo de execução (recriados no start de cada serviço)
+*.db
+*.db-shm
+*.db-wal
+backend/src/*/Data/*.db*
+
+# ---------------------------------------------------------------------------
+# Angular / Node
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+.angular/
+*.log
+npm-debug.log*
+.vitest/
+coverage/
+
+# ---------------------------------------------------------------------------
+# Editores e sistema operacional
+# ---------------------------------------------------------------------------
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Configuração local de ferramentas
+.claude/
+.godmode-receipt.json

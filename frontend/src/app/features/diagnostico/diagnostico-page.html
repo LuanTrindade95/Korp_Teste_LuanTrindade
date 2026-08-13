@@ -1,0 +1,159 @@
+<header class="cabecalho">
+  <div>
+    <h1>Diagnóstico</h1>
+    <p>
+      Saúde dos microsserviços, simulação de falha e o teste de concorrência — tudo o que precisa
+      ser demonstrado ao vivo, sem sair da aplicação.
+    </p>
+  </div>
+  <button matButton type="button" (click)="verificarAgora()">
+    <mat-icon>refresh</mat-icon>
+    Verificar agora
+  </button>
+</header>
+
+<section class="cartoes-saude">
+  <mat-card appearance="outlined" [class.cartao--offline]="!saude().estoqueOnline">
+    <mat-card-content>
+      <div class="cartao-saude">
+        <mat-icon class="cartao-saude__icone">
+          {{ saude().estoqueOnline ? 'check_circle' : 'cancel' }}
+        </mat-icon>
+        <div>
+          <strong>Serviço de Estoque</strong>
+          <span>{{ saude().estoqueOnline ? 'Respondendo normalmente' : 'Indisponível' }}</span>
+          <small>localhost:5101 · verificado em {{ saude().verificadoEm | date: 'HH:mm:ss' }}</small>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined" [class.cartao--offline]="!saude().faturamentoOnline">
+    <mat-card-content>
+      <div class="cartao-saude">
+        <mat-icon class="cartao-saude__icone">
+          {{ saude().faturamentoOnline ? 'check_circle' : 'cancel' }}
+        </mat-icon>
+        <div>
+          <strong>Serviço de Faturamento</strong>
+          <span>{{ saude().faturamentoOnline ? 'Respondendo normalmente' : 'Indisponível' }}</span>
+          <small>localhost:5102 · verificado em {{ saude().verificadoEm | date: 'HH:mm:ss' }}</small>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</section>
+
+<mat-card appearance="outlined" class="secao">
+  <mat-card-header>
+    <mat-card-title>Simulação de falha do Estoque</mat-card-title>
+    <mat-card-subtitle>
+      Derruba o serviço de Estoque sem encerrar o processo. Com a simulação ligada, criar e imprimir
+      notas passa a falhar — e é possível ver o Faturamento tentando de novo, abrindo o circuito e
+      devolvendo um erro claro em vez de travar.
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content class="conteudo-falha">
+    <mat-slide-toggle
+      [checked]="falhaHabilitada()"
+      [disabled]="alterandoFalha()"
+      (change)="alternarFalha($event.checked)"
+    >
+      Simular falha no serviço de Estoque
+    </mat-slide-toggle>
+
+    <mat-form-field appearance="outline" class="campo-modo">
+      <mat-label>Modo da falha</mat-label>
+      <mat-select [value]="modoFalha()" (valueChange)="trocarModo($event)">
+        <mat-option value="Erro">Erro imediato (503) — dispara retry e circuit breaker</mat-option>
+        <mat-option value="Lentidao">Lentidão — estoura o timeout de cada tentativa</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (falhaHabilitada()) {
+      <div class="aviso-ativo" role="status">
+        <mat-icon>warning</mat-icon>
+        <span>
+          Falha simulada <strong>ativa</strong>. Vá até uma nota aberta e tente imprimir: a nota
+          permanece aberta e o erro explica o motivo. Lembre de desligar depois.
+        </span>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+<mat-card appearance="outlined" class="secao">
+  <mat-card-header>
+    <mat-card-title>Teste de concorrência</mat-card-title>
+    <mat-card-subtitle>
+      Ajusta o saldo do produto escolhido para 1 unidade, cria duas notas pedindo 1 unidade cada e
+      dispara as duas impressões ao mesmo tempo. O esperado é uma impressão concluída, uma recusada
+      por saldo insuficiente e o saldo terminando em zero — nunca negativo.
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (produtos().length === 0) {
+      <p class="sem-produtos">
+        Nenhum produto disponível. Cadastre um produto para poder executar o teste.
+      </p>
+    } @else {
+      <div class="controles-teste">
+        <mat-form-field appearance="outline" class="campo-produto">
+          <mat-label>Produto usado no teste</mat-label>
+          <mat-select [value]="produtoTeste()" (valueChange)="produtoTeste.set($event)">
+            @for (produto of produtos(); track produto.id) {
+              <mat-option [value]="produto.id">
+                {{ produto.codigo }} — {{ produto.descricao }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>O saldo desse produto será redefinido para 1 unidade.</mat-hint>
+        </mat-form-field>
+
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="testeRodando() || !saude().estoqueOnline || !saude().faturamentoOnline"
+          [matTooltip]="
+            saude().estoqueOnline && saude().faturamentoOnline
+              ? ''
+              : 'Os dois serviços precisam estar no ar para executar o teste'
+          "
+          (click)="executarTesteConcorrencia()"
+        >
+          @if (testeRodando()) {
+            <mat-spinner diameter="20" />
+          } @else {
+            <mat-icon>science</mat-icon>
+          }
+          <span>{{ testeRodando() ? 'Executando...' : 'Executar teste' }}</span>
+        </button>
+      </div>
+
+      @if (passos().length > 0) {
+        <ol class="relato">
+          @for (passo of passos(); track $index) {
+            <li [class]="'relato__passo relato__passo--' + passo.tipo">
+              <mat-icon>
+                @switch (passo.tipo) {
+                  @case ('sucesso') {
+                    check_circle
+                  }
+                  @case ('erro') {
+                    cancel
+                  }
+                  @default {
+                    radio_button_unchecked
+                  }
+                }
+              </mat-icon>
+              <span>{{ passo.texto }}</span>
+            </li>
+          }
+        </ol>
+      }
+    }
+  </mat-card-content>
+</mat-card>

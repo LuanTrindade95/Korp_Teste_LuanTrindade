@@ -1,0 +1,100 @@
+<header class="cabecalho">
+  <div>
+    <h1>Produtos</h1>
+    <p>Catálogo mantido pelo microsserviço de Estoque. O saldo é baixado na impressão da nota.</p>
+  </div>
+  <button matButton="filled" type="button" (click)="novoProduto()">
+    <mat-icon>add</mat-icon>
+    Novo produto
+  </button>
+</header>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <mat-form-field appearance="outline" class="campo-busca">
+      <mat-label>Buscar por código ou descrição</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        #campoBusca
+        matInput
+        type="search"
+        autocomplete="off"
+        (input)="buscar(campoBusca.value)"
+      />
+    </mat-form-field>
+
+    @if (!carregando() && !erro() && !vazio()) {
+      <div class="tabela-rolagem">
+        <table mat-table [dataSource]="produtos()">
+          <ng-container matColumnDef="codigo">
+            <th mat-header-cell *matHeaderCellDef>Código</th>
+            <td mat-cell *matCellDef="let produto">
+              <span class="codigo">{{ produto.codigo }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="descricao">
+            <th mat-header-cell *matHeaderCellDef>Descrição</th>
+            <td mat-cell *matCellDef="let produto">{{ produto.descricao }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="saldo">
+            <th mat-header-cell *matHeaderCellDef class="coluna-numerica">Saldo</th>
+            <td mat-cell *matCellDef="let produto" class="coluna-numerica">
+              <span class="saldo" [class.saldo--zerado]="produto.saldo === 0">
+                {{ produto.saldo | number: '1.0-0' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef class="coluna-acoes">Ações</th>
+            <td mat-cell *matCellDef="let produto" class="coluna-acoes">
+              <button
+                matIconButton
+                type="button"
+                matTooltip="Editar produto"
+                (click)="editar(produto)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                matIconButton
+                type="button"
+                matTooltip="Excluir produto"
+                (click)="excluir(produto)"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+          <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="indicePagina()"
+        [pageSize]="tamanhoPagina()"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        (page)="aoPaginar($event)"
+      />
+    }
+
+    <app-estado-lista
+      [carregando]="carregando()"
+      [erro]="erro()"
+      [vazio]="vazio()"
+      mensagemCarregando="Carregando produtos..."
+      [mensagemVazio]="
+        buscaAtual() ? 'Nenhum produto encontrado para essa busca.' : 'Nenhum produto cadastrado.'
+      "
+      [dicaVazio]="
+        buscaAtual() ? 'Tente outro código ou descrição.' : 'Cadastre o primeiro produto para começar a emitir notas.'
+      "
+      (tentarNovamente)="recarregar()"
+    />
+  </mat-card-content>
+</mat-card>

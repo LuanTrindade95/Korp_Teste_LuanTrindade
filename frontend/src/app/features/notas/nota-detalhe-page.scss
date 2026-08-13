@@ -1,0 +1,268 @@
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 4px;
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.9rem;
+  }
+}
+
+.acoes-cabecalho {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.cartao-impressao {
+  margin-bottom: 16px;
+}
+
+.acao-impressao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 62ch;
+
+    span {
+      color: var(--mat-sys-on-surface-variant);
+      font-size: 0.9rem;
+    }
+  }
+}
+
+.aviso-estoque {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--mat-sys-error);
+  font-size: 0.85rem !important;
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.botao-imprimir {
+  --mat-button-filled-container-height: 48px;
+  font-size: 1rem;
+}
+
+.processando {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 4px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.9rem;
+  }
+}
+
+.erro-impressao {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.875rem;
+  }
+
+  &__dica {
+    font-size: 0.875rem;
+  }
+}
+
+.resultado-impressao {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-high);
+
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+}
+
+.etiqueta-idempotencia {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tabela-movimento,
+.tabela-itens {
+  width: 100%;
+  background: transparent;
+}
+
+.coluna-numerica {
+  text-align: right;
+}
+
+.documento {
+  &__cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+
+    h2 {
+      margin: 0;
+      font: var(--mat-sys-title-large);
+    }
+  }
+
+  &__subtitulo {
+    margin: 2px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.85rem;
+  }
+
+  &__numero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    span {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    strong {
+      font-size: 1.9rem;
+      line-height: 1.1;
+    }
+  }
+
+  &__dados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+
+    dt {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-weight: 500;
+    }
+  }
+
+  &__total {
+    margin-top: 14px;
+    text-align: right;
+    font-size: 1.05rem;
+  }
+
+  &__rodape {
+    margin: 24px 0 0;
+    font-size: 0.75rem;
+    color: var(--mat-sys-on-surface-variant);
+    text-align: center;
+  }
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.estado__icone {
+  font-size: 44px;
+  width: 44px;
+  height: 44px;
+  opacity: 0.6;
+}
+
+.estado__titulo {
+  margin: 0;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.estado__detalhe {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.estado--erro .estado__icone {
+  color: var(--mat-sys-error);
+  opacity: 1;
+}
+
+// Na impressão física sai apenas o documento — sem cabeçalho, sem botões, sem cartões.
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+
+  .documento {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -1,0 +1,52 @@
+<mat-toolbar class="barra-superior">
+  <span class="marca">
+    <mat-icon>receipt_long</mat-icon>
+    <span class="marca__texto">Emissão de Notas Fiscais</span>
+  </span>
+
+  <nav class="navegacao">
+    <a mat-button routerLink="/notas" routerLinkActive="ativo">
+      <mat-icon>description</mat-icon>
+      Notas fiscais
+    </a>
+    <a mat-button routerLink="/produtos" routerLinkActive="ativo">
+      <mat-icon>inventory_2</mat-icon>
+      Produtos
+    </a>
+    <a mat-button routerLink="/diagnostico" routerLinkActive="ativo">
+      <mat-icon>monitor_heart</mat-icon>
+      Diagnóstico
+    </a>
+  </nav>
+</mat-toolbar>
+
+<mat-progress-bar
+  class="barra-carregamento"
+  mode="indeterminate"
+  [class.barra-carregamento--oculta]="!carregando()"
+/>
+
+@if (!saude().estoqueOnline || !saude().faturamentoOnline) {
+  <div class="aviso-indisponibilidade" role="status">
+    <mat-icon>cloud_off</mat-icon>
+    <div>
+      <strong>
+        @if (!saude().estoqueOnline && !saude().faturamentoOnline) {
+          Os serviços de Estoque e Faturamento estão indisponíveis.
+        } @else if (!saude().estoqueOnline) {
+          O serviço de Estoque está indisponível.
+        } @else {
+          O serviço de Faturamento está indisponível.
+        }
+      </strong>
+      <span>
+        A emissão e a impressão de notas ficam bloqueadas até o serviço voltar. Verifique a tela de
+        <a routerLink="/diagnostico">Diagnóstico</a>.
+      </span>
+    </div>
+  </div>
+}
+
+<main class="conteudo">
+  <router-outlet />
+</main>

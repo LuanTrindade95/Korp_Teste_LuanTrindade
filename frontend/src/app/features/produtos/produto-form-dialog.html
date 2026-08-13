@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ produto ? 'Editar produto' : 'Novo produto' }}</h2>
+
+<form [formGroup]="formulario" (ngSubmit)="salvar()">
+  <mat-dialog-content class="formulario">
+    @if (erro(); as falha) {
+      <div class="erro-servidor" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ falha.mensagem }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Código</mat-label>
+      <input matInput formControlName="codigo" maxlength="30" autocomplete="off" cdkFocusInitial />
+      <mat-hint>Identificador do produto no catálogo. Deve ser único.</mat-hint>
+      @if (formulario.controls.codigo.hasError('required')) {
+        <mat-error>Informe o código do produto.</mat-error>
+      } @else if (formulario.controls.codigo.hasError('maxlength')) {
+        <mat-error>O código deve ter no máximo 30 caracteres.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descrição</mat-label>
+      <input matInput formControlName="descricao" maxlength="160" autocomplete="off" />
+      <mat-hint>Nome do produto.</mat-hint>
+      @if (formulario.controls.descricao.hasError('required')) {
+        <mat-error>Informe a descrição do produto.</mat-error>
+      } @else if (formulario.controls.descricao.hasError('maxlength')) {
+        <mat-error>A descrição deve ter no máximo 160 caracteres.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Saldo em estoque</mat-label>
+      <input matInput type="number" formControlName="saldo" min="0" step="1" />
+      <mat-hint>Quantidade disponível para uso em notas fiscais.</mat-hint>
+      @if (formulario.controls.saldo.hasError('required')) {
+        <mat-error>Informe o saldo do produto.</mat-error>
+      } @else if (formulario.controls.saldo.hasError('min')) {
+        <mat-error>O saldo não pode ser negativo.</mat-error>
+      } @else if (formulario.controls.saldo.hasError('max')) {
+        <mat-error>O saldo deve ser no máximo 1.000.000.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" [disabled]="salvando()" (click)="dialogRef.close(false)">
+      Cancelar
+    </button>
+    <button matButton="filled" type="submit" [disabled]="salvando()">
+      @if (salvando()) {
+        Salvando...
+      } @else {
+        Salvar
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,130 @@
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 4px;
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.9rem;
+    max-width: 68ch;
+  }
+}
+
+.campo-cliente {
+  width: min(460px, 100%);
+}
+
+.cartao-itens {
+  margin-top: 16px;
+}
+
+.linha-item {
+  display: grid;
+  grid-template-columns: minmax(220px, 2.4fr) 130px minmax(160px, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.info-saldo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 18px;
+  font-size: 0.8125rem;
+  color: var(--mat-sys-on-surface-variant);
+
+  &--alerta {
+    color: var(--mat-sys-error);
+    font-weight: 600;
+  }
+}
+
+.linha-item button {
+  margin-top: 10px;
+}
+
+.rodape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 16px 16px;
+}
+
+.resumo {
+  font-size: 0.9rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.espaco {
+  flex: 1 1 auto;
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.estado__icone {
+  font-size: 44px;
+  width: 44px;
+  height: 44px;
+  opacity: 0.6;
+}
+
+.estado__titulo {
+  margin: 0;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.estado__detalhe {
+  margin: 0;
+  font-size: 0.875rem;
+  max-width: 52ch;
+}
+
+.estado--erro .estado__icone {
+  color: var(--mat-sys-error);
+  opacity: 1;
+}
+
+@media (max-width: 860px) {
+  .linha-item {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'produto remover'
+      'quantidade quantidade'
+      'saldo saldo';
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    margin-bottom: 12px;
+  }
+
+  .campo-produto {
+    grid-area: produto;
+  }
+
+  .campo-quantidade {
+    grid-area: quantidade;
+  }
+
+  .info-saldo {
+    grid-area: saldo;
+    padding-top: 0;
+  }
+}
