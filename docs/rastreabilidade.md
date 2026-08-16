@@ -74,7 +74,7 @@ Legenda: ✅ entregue · ⛔ não entregue (com decisão registrada)
 
 | # | Requisito do enunciado | Situação |
 |---|---|---|
-| E1 | Repositório **público** no GitHub | Pendente de publicação — o repositório local está pronto na branch `main` |
+| E1 | Repositório **público** no GitHub | https://github.com/LuanTrindade95/Korp_Teste_LuanTrindade ✅ |
 | E2 | Nome `Korp_Teste_SeuNome` | `Korp_Teste_LuanTrindade` ✅ |
 | E3 | Vídeo demonstrando telas, funcionalidades e detalhamento técnico | Roteiro pronto em [roteiro-demonstracao.md](roteiro-demonstracao.md); gravação a cargo do candidato |
 
