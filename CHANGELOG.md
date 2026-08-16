@@ -72,7 +72,28 @@ Primeira versão completa do sistema de emissão de notas fiscais.
 **Infraestrutura**
 
 - Scripts `iniciar-tudo.ps1` e `parar-tudo.ps1`.
-- README com detalhamento técnico completo e roteiro de demonstração.
+
+**Documentação**
+
+Estruturada segundo quatro padrões consolidados — [Diátaxis](https://diataxis.fr/) para a
+taxonomia, [C4](https://c4model.com/) para os diagramas, [ADR](https://adr.github.io/) para
+as decisões e docs-as-code para o formato. O raciocínio da escolha está em
+`docs/README.md`.
+
+- `README.md` como porta de entrada: pitch, como rodar, índice da documentação e resposta
+  de uma linha para cada item do enunciado.
+- `docs/detalhamento-tecnico.md` — os 8 itens de detalhamento técnico pedidos, cada um com
+  resposta curta para o vídeo, evidência no código e detalhe.
+- `docs/arquitetura.md` — diagramas C4 (níveis 1 e 2) e os quatro fluxos críticos em
+  diagramas de sequência: impressão, falha do Estoque, concorrência e idempotência.
+- `docs/rastreabilidade.md` — matriz requisito do enunciado → implementação → como
+  verificar, incluindo o mapa de qual teste cobre qual requisito.
+- `docs/roteiro-demonstracao.md` — roteiro do vídeo com o que fazer, o que deve acontecer e
+  o que dizer em cada parte.
+- `docs/decisoes/` — 8 ADRs no formato MADR simplificado, cada um com contexto, decisão,
+  consequências e alternativas descartadas.
+- Todos os diagramas em Mermaid, renderizados nativamente pelo GitHub e validados com o
+  parser oficial.
 
 ### Corrigido
 
